@@ -1,0 +1,84 @@
+{% load static ops_extras %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Anchor Ops{% endblock %} · Anchor Ops</title>
+<link rel="stylesheet" href="{% static 'assets/theme.css' %}">
+<link rel="stylesheet" href="{% static 'assets/components.css' %}">
+<link rel="stylesheet" href="{% static 'assets/style.css' %}">
+{% block head_extra %}{% endblock %}
+</head>
+<body{% block body_attr %}{% endblock %}>
+<div class="scrim"></div>
+<div class="app">
+<aside class="rail">
+  <div class="rail-brand">
+    <div class="brand-mark">{% icon "anchor" %}</div>
+    <div class="brand-text"><b>Anchor</b><span>Ops Console</span></div>
+  </div>
+  <nav class="rail-nav">
+    {% with url=request.resolver_match.url_name %}
+    <div class="nav-group"><div class="nav-label">Operations</div>
+      {% if "dashboard" in allowed_nav %}<a class="nav-item {% if url == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">{% icon "grid" %}<span>Dashboard</span></a>{% endif %}
+      {% if "inventory" in allowed_nav %}<a class="nav-item {% if url == 'inventory' or url == 'product_detail' %}active{% endif %}" href="{% url 'inventory' %}">{% icon "boxes" %}<span>Inventory</span></a>{% endif %}
+      {% if "shipments" in allowed_nav %}<a class="nav-item {% if url == 'shipments' %}active{% endif %}" href="{% url 'shipments' %}">{% icon "truck" %}<span>Shipments</span></a>{% endif %}
+    </div>
+    <div class="nav-group"><div class="nav-label">Sales</div>
+      {% if "invoices" in allowed_nav %}<a class="nav-item {% if url == 'invoices' or url == 'invoice_detail' %}active{% endif %}" href="{% url 'invoices' %}">{% icon "invoice" %}<span>Invoices</span></a>{% endif %}
+      {% if "customers" in allowed_nav %}<a class="nav-item {% if url == 'customers' or url == 'customer_detail' %}active{% endif %}" href="{% url 'customers' %}">{% icon "users" %}<span>Customers</span></a>{% endif %}
+      {% if "payments" in allowed_nav %}<a class="nav-item {% if url == 'payments' %}active{% endif %}" href="{% url 'payments' %}">{% icon "wallet" %}<span>Payments</span></a>{% endif %}
+    </div>
+    <div class="nav-group"><div class="nav-label">Purchasing</div>
+      {% if "purchases" in allowed_nav %}<a class="nav-item {% if url == 'purchases' or url == 'purchase_detail' %}active{% endif %}" href="{% url 'purchases' %}">{% icon "cart" %}<span>Purchases</span></a>{% endif %}
+      {% if "expenses" in allowed_nav %}<a class="nav-item {% if url == 'expenses' %}active{% endif %}" href="{% url 'expenses' %}">{% icon "receipt" %}<span>Expenses</span></a>{% endif %}
+    </div>
+    <div class="nav-group"><div class="nav-label">Insights</div>
+      {% if "reports" in allowed_nav %}<a class="nav-item {% if url == 'reports' %}active{% endif %}" href="{% url 'reports' %}">{% icon "chart" %}<span>Reports</span></a>{% endif %}
+    </div>
+    <div class="nav-group"><div class="nav-label">System</div>
+      {% if "settings" in allowed_nav %}<a class="nav-item {% if url == 'settings' %}active{% endif %}" href="{% url 'settings' %}">{% icon "settings" %}<span>Settings</span></a>{% endif %}
+      {% if "users" in allowed_nav %}<a class="nav-item {% if url == 'users' %}active{% endif %}" href="{% url 'users' %}">{% icon "shield" %}<span>Users &amp; Roles</span></a>{% endif %}
+    </div>
+    {% endwith %}
+  </nav>
+  <div class="rail-foot">
+    <a class="rail-user" href="{% url 'logout' %}" title="Sign out">
+      <div class="avatar a-blue round">{{ user|initials }}</div>
+      <div class="ru-meta"><b>{{ user.display_name }}</b><span>{{ user.get_role_display }}</span></div>
+      {% icon "logout" %}
+    </a>
+  </div>
+</aside>
+<div class="main">
+<header class="topbar">
+  <button class="icon-btn menu-btn" aria-label="Open menu">{% icon "menu" %}</button>
+  <div class="crumbs"><a href="{% url 'dashboard' %}">Anchor</a><span class="sep">{% icon "chevr" %}</span><span class="here">{% block crumb %}{% endblock %}</span></div>
+  <div class="spacer"></div>
+  <div class="searchbar topbar-search">{% icon "search" %}<input type="text" placeholder="Search…" aria-label="Search"></div>
+  <button class="top-action" data-toast="No new notifications" aria-label="Notifications">{% icon "bell" %}<span class="ping"></span></button>
+  {% if "settings" in allowed_nav %}<a class="top-action" href="{% url 'settings' %}" aria-label="Settings">{% icon "settings" %}</a>{% endif %}
+</header>
+<main class="page">
+{% block content %}{% endblock %}
+</main>
+</div>
+</div>
+
+{% if messages %}
+<div class="toast-host" id="server-toasts">
+  {% for m in messages %}<div class="toast {% if m.tags == 'error' %}danger{% elif m.tags == 'success' %}ok{% endif %} show" data-server-toast>{{ m }}</div>{% endfor %}
+</div>
+{% endif %}
+
+{% block modals %}{% endblock %}
+<script src="{% static 'assets/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+<script>
+// fade server-rendered toasts after a moment
+document.querySelectorAll('[data-server-toast]').forEach((t,i)=>{
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),300); }, 3200 + i*400);
+});
+</script>
+</body>
+</html>

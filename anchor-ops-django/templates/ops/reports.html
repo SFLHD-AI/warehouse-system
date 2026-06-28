@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}Reports{% endblock %}{% block crumb %}Reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><h1>Reports</h1><div class="ph-sub">Profitability and inventory valuation</div></div>
+  <div class="ph-actions">
+    <a class="btn btn-quiet" href="{% url 'export_profit_csv' %}">{% icon "download" %}Profit CSV</a>
+    <a class="btn btn-quiet" href="{% url 'export_reconciliation_csv' %}">{% icon "download" %}Inventory CSV</a>
+    <a class="btn btn-primary" href="{% url 'export_profit_pdf' %}">{% icon "file" %}Profit PDF</a>
+  </div>
+</div>
+<div class="grid g-4 mb-16">
+  <div class="stat"><div class="stat-top"><span class="stat-label">Gross sales</span><span class="stat-ic">{% icon "dollar" %}</span></div><div class="stat-val">{{ revenue|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">COGS</span><span class="stat-ic">{% icon "boxes" %}</span></div><div class="stat-val">{{ cogs|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Operating exp.</span><span class="stat-ic">{% icon "receipt" %}</span></div><div class="stat-val">{{ opex|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Net profit</span><span class="stat-ic">{% icon "chart" %}</span></div><div class="stat-val">{{ net|money0 }}</div></div>
+</div>
+<div class="split">
+  <div class="panel"><div class="panel-head"><div><h3 class="panel-title">P&amp;L summary</h3><p class="panel-desc">Finalized invoices only</p></div></div>
+    <div class="panel-pad"><div class="dl">
+      <div class="dl-row"><span class="muted">Gross sales</span><span class="mono strong">{{ revenue|money }}</span></div>
+      <div class="dl-row"><span class="muted">Cost of goods sold</span><span class="mono">−{{ cogs|money }}</span></div>
+      <div class="dl-row"><span class="muted">Operating expenses</span><span class="mono">−{{ opex|money }}</span></div>
+      <div class="dl-row dl-total"><span>Net profit</span><span class="mono strong">{{ net|money }}</span></div>
+    </div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Expense breakdown</h3></div></div>
+    <div class="panel-pad">{% for row in expense_breakdown %}
+      <div class="lrow"><div class="lrow-main"><b>{{ row.category__name }}</b></div><span class="mono strong">{{ row.s|money }}</span></div>
+    {% empty %}<div class="muted" style="padding:8px">No expense data.</div>{% endfor %}</div>
+  </div>
+</div>
+<div class="panel" style="margin-top:16px">
+  <div class="panel-head"><div><h3 class="panel-title">Position snapshot</h3></div></div>
+  <div class="grid g-2 panel-pad">
+    <div class="mini-stat"><span class="muted">Inventory valuation</span><b class="mono">{{ inv_value|money }}</b></div>
+    <div class="mini-stat"><span class="muted">Receivables outstanding</span><b class="mono">{{ outstanding|money }}</b></div>
+  </div>
+</div>
+{% endblock %}

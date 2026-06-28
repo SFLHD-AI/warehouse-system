@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}No access{% endblock %}{% block crumb %}Restricted{% endblock %}
+{% block content %}
+<div class="empty" style="margin-top:60px">
+  <div class="empty-ic">{% icon "lock" %}</div>
+  <h3>You don't have access to {{ module }}</h3>
+  <p class="muted">Your role doesn't include this module. Ask an owner/admin to adjust your access on the Users &amp; Roles page.</p>
+  <a class="btn btn-primary" href="{% url 'dashboard' %}">Back to dashboard</a>
+</div>
+{% endblock %}

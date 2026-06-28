@@ -1,0 +1,59 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in · Anchor Ops</title>
+<link rel="stylesheet" href="{% static 'assets/theme.css' %}">
+<link rel="stylesheet" href="{% static 'assets/components.css' %}">
+<link rel="stylesheet" href="{% static 'assets/style.css' %}">
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-aside">
+    <div class="a-grid"></div>
+    <div class="a-top">
+      <div class="brand-mark" style="width:36px;height:36px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 22V7M5 12H2a10 10 0 0 0 20 0h-3"/></svg></div>
+      <div class="brand-text"><b style="font-size:16px">Anchor</b><span>Ops Console</span></div>
+    </div>
+    <div class="a-mid">
+      <h2>The operating system for your wholesale card business.</h2>
+      <p>Inventory, invoicing, receivables, and shipments — one calm console for the whole back office. Stock moves when an order is finalized, not before.</p>
+      <div class="barcode a-barcode"></div>
+    </div>
+    <div class="a-foot">
+      <div><b>1,284</b>SKUs tracked</div>
+      <div><b>$621k</b>Inventory value</div>
+      <div><b>37</b>Active accounts</div>
+    </div>
+  </aside>
+  <section class="auth-main">
+    <div class="auth-card">
+      <div class="ac-mark"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 22V7M5 12H2a10 10 0 0 0 20 0h-3"/></svg></div><div class="brand-text"><b>Anchor</b><span>Ops Console</span></div></div>
+      <span class="lock-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Secure internal access</span>
+      <h1>Sign in to Anchor</h1>
+      <p class="ac-sub">Owner workspace for Anchor Card Supply. Employee accounts can be added later from Users &amp; Roles.</p>
+      {% if messages %}{% for m in messages %}<div class="banner b-danger" style="margin-bottom:16px">{{ m }}</div>{% endfor %}{% endif %}
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" type="text" value="ray" autocomplete="username" autofocus>
+        </div>
+        <div class="field">
+          <label for="pw">Password</label>
+          <input class="input" id="pw" name="password" type="password" value="anchor1234" autocomplete="current-password">
+        </div>
+        <div class="ac-row">
+          <label class="check"><input type="checkbox" checked> Keep me signed in</label>
+          <a class="linkish" href="#">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Sign in</button>
+      </form>
+      <div class="ac-foot">Demo login is prefilled · <span class="mono">ray / anchor1234</span></div>
+    </div>
+  </section>
+</div>
+<script src="{% static 'assets/app.js' %}"></script>
+</body>
+</html>

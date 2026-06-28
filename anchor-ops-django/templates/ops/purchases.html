@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}Purchases{% endblock %}{% block crumb %}Purchases{% endblock %}
+{% block content %}
+<div class="page-head"><div class="ph-left"><h1>Purchase orders</h1><div class="ph-sub">Inbound buys · stock added on receive</div></div></div>
+<div class="grid g-4 mb-16">
+  <div class="stat"><div class="stat-top"><span class="stat-label">Spend (mo.)</span><span class="stat-ic">{% icon "dollar" %}</span></div><div class="stat-val">{{ spend_month|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Open orders</span><span class="stat-ic">{% icon "cart" %}</span></div><div class="stat-val">{{ open_orders }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Suppliers</span><span class="stat-ic">{% icon "users" %}</span></div><div class="stat-val">{{ suppliers }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Total POs</span><span class="stat-ic">{% icon "file" %}</span></div><div class="stat-val">{{ orders|length }}</div></div>
+</div>
+<div class="panel">
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>PO #</th><th>Supplier</th><th>Date</th><th class="num">Units</th><th class="num">Total</th><th>Status</th></tr></thead>
+    <tbody>{% for o in orders %}
+      <tr class="row-link" onclick="location.href='{% url 'purchase_detail' o.pk %}'"><td class="mono cell-id">{{ o.number }}</td><td class="strong">{{ o.supplier.name }}</td><td class="mono" style="font-size:12px;color:var(--text-3)">{{ o.date|date:"M d, Y" }}</td><td class="num">{{ o.unit_count }}</td><td class="num strong">{{ o.total|money }}</td><td><span class="badge {{ o.badge }}"><span class="dot"></span>{{ o.get_status_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="6" class="muted" style="padding:20px">No purchase orders.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

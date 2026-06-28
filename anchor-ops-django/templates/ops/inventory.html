@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}Inventory{% endblock %}{% block crumb %}Inventory{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><h1>Inventory</h1><div class="ph-sub">Sealed product, supplies and singles on hand</div></div>
+  <div class="ph-actions"><a class="btn btn-quiet" href="{% url 'export_reconciliation_csv' %}">{% icon "download" %}Export valuation</a></div>
+</div>
+<div class="grid g-4 mb-16">
+  <div class="stat"><div class="stat-top"><span class="stat-label">Total valuation</span><span class="stat-ic">{% icon "dollar" %}</span></div><div class="stat-val">{{ total_value|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Active SKUs</span><span class="stat-ic">{% icon "boxes" %}</span></div><div class="stat-val">{{ sku_count }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Low / out</span><span class="stat-ic">{% icon "alert" %}</span></div><div class="stat-val">{{ low_count }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Locations</span><span class="stat-ic">{% icon "pin" %}</span></div><div class="stat-val">Bay 1–4</div></div>
+</div>
+<div class="panel">
+  <div class="tbl-toolbar">
+    <form method="get" class="searchbar">{% icon "search" %}<input name="q" value="{{ q }}" placeholder="Search name, SKU or barcode…"></form>
+    <div class="chips">
+      <a class="chip {% if not ftype %}active{% endif %}" href="?">All</a>
+      {% for val,label in types %}<a class="chip {% if ftype == val %}active{% endif %}" href="?type={{ val }}">{{ label }}</a>{% endfor %}
+    </div>
+  </div>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Product</th><th>SKU</th><th>Type</th><th>Location</th><th class="num">Avg cost</th><th class="num">On hand</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for p in products %}
+      <tr class="row-link" onclick="location.href='{% url 'product_detail' p.pk %}'">
+        <td class="strong">{{ p.name }}</td>
+        <td class="mono cell-id">{{ p.sku }}</td>
+        <td><span class="badge b-neutral">{{ p.get_type_display }}</span></td>
+        <td class="mono" style="font-size:12px;color:var(--text-3)">{{ p.location|default:"—" }}</td>
+        <td class="num">{{ p.avg_cost|money }}</td>
+        <td class="num strong">{{ p.qty }}</td>
+        <td><span class="badge {{ p.status.1 }}"><span class="dot"></span>{{ p.status.0 }}</span></td>
+        <td class="shrink"><button class="icon-btn sm">{% icon "more" %}</button></td>
+      </tr>
+    {% empty %}<tr><td colspan="8" class="muted" style="padding:20px">No products match.</td></tr>{% endfor %}
+    </tbody></table></div>
+  <div class="panel-foot"><span class="muted" style="font-size:12.5px">{{ products|length }} product{{ products|length|pluralize }}</span></div>
+</div>
+{% endblock %}

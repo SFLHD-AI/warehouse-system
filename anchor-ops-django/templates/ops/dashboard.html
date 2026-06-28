@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}Dashboard{% endblock %}{% block crumb %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><h1>Dashboard</h1><div class="ph-sub">Welcome back, {{ user.first_name|default:user.username }} — here's where things stand</div></div>
+  <div class="ph-actions"><a class="btn btn-quiet" href="{% url 'reports' %}">{% icon "download" %}Reports</a><a class="btn btn-primary" href="{% url 'invoice_new' %}">{% icon "plus" %}New invoice</a></div>
+</div>
+<div class="grid g-4 mb-16">
+  <div class="stat"><div class="stat-top"><span class="stat-label">Revenue (finalized)</span><span class="stat-ic">{% icon "dollar" %}</span></div><div class="stat-val">{{ kpi_revenue|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Open receivables</span><span class="stat-ic">{% icon "wallet" %}</span></div><div class="stat-val">{{ kpi_outstanding|money0 }}</div><div class="stat-delta delta-flat">{{ open_count }} open invoice{{ open_count|pluralize }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Inventory value</span><span class="stat-ic">{% icon "boxes" %}</span></div><div class="stat-val">{{ kpi_inventory_value|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Low stock</span><span class="stat-ic">{% icon "alert" %}</span></div><div class="stat-val">{{ kpi_low }}</div><div class="stat-delta {% if kpi_low %}delta-down{% else %}delta-up{% endif %}">needs attention</div></div>
+</div>
+<div class="split-3-2 mb-16">
+  <div class="panel">
+    <div class="panel-head"><div><h3 class="panel-title">Recent invoices</h3><p class="panel-desc">Latest sales activity</p></div><a class="btn btn-sm btn-quiet" href="{% url 'invoices' %}">View all</a></div>
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Invoice</th><th>Customer</th><th class="num">Total</th><th class="num">Due</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for i in recent_invoices %}
+        <tr class="row-link" onclick="location.href='{% url 'invoice_detail' i.pk %}'">
+          <td class="mono cell-id">{{ i.number|default:"DRAFT" }}</td><td class="strong">{{ i.customer.name }}</td>
+          <td class="num strong">{{ i.total|money }}</td><td class="num" style="color:var(--text-3)">{{ i.balance_due|money }}</td>
+          <td><span class="badge {{ i.badge }}"><span class="dot"></span>{{ i.get_status_display }}</span></td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="muted" style="padding:20px">No invoices yet.</td></tr>{% endfor %}
+      </tbody></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div><h3 class="panel-title">Low stock</h3><p class="panel-desc">At or below reorder level</p></div></div>
+    <div class="panel-pad">
+      {% for p in low_stock %}
+      <a class="lrow" href="{% url 'product_detail' p.pk %}">
+        <div class="lrow-main"><b>{{ p.name }}</b><span class="mono" style="font-size:11.5px;color:var(--text-3)">{{ p.sku }}</span></div>
+        <span class="badge {{ p.status.1 }}">{{ p.qty }} left</span>
+      </a>
+      {% empty %}<div class="muted" style="padding:8px">Everything's well stocked.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+<div class="split mb-16">
+  <div class="panel">
+    <div class="panel-head"><div><h3 class="panel-title">Recent expenses</h3></div><a class="btn btn-sm btn-quiet" href="{% url 'expenses' %}">View all</a></div>
+    <div class="panel-pad">
+    {% for e in recent_expenses %}
+      <div class="lrow"><div class="lrow-main"><b>{{ e.description }}</b><span style="font-size:11.5px;color:var(--text-3)">{{ e.category.name }} · {{ e.date|date:"M d" }}</span></div><span class="mono strong">{{ e.amount|money }}</span></div>
+    {% empty %}<div class="muted" style="padding:8px">No expenses recorded.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><div><h3 class="panel-title">Shipments</h3></div><a class="btn btn-sm btn-quiet" href="{% url 'shipments' %}">View all</a></div>
+    <div class="panel-pad">
+    {% for s in shipments %}
+      <div class="lrow"><div class="lrow-main"><b>{{ s.customer|default:"—" }}</b><span class="mono" style="font-size:11.5px;color:var(--text-3)">{{ s.tracking }}</span></div><span class="badge {{ s.badge }}">{{ s.get_status_display }}</span></div>
+    {% empty %}<div class="muted" style="padding:8px">No shipments.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

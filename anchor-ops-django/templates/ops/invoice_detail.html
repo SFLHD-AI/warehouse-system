@@ -1,0 +1,93 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}{{ inv.number|default:"Draft invoice" }}{% endblock %}
+{% block crumb %}{{ inv.number|default:"Draft" }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><a class="back-link" href="{% url 'invoices' %}">{% icon "arrowl" %}Invoices</a>
+    <h1>{{ inv.number|default:"Draft invoice" }}</h1>
+    <div class="ph-sub">{{ inv.customer.name }} · {{ inv.get_status_display }}{% if inv.due_date %} · due {{ inv.due_date|date:"M d, Y" }}{% endif %}</div></div>
+  <div class="ph-actions">
+    {% if inv.status == 'draft' %}
+      {% if user.can_finalize %}
+      <form method="post" onsubmit="return confirm('Finalize this invoice? This will deduct stock for each line item and assign an invoice number. This cannot be undone.');" style="display:inline">{% csrf_token %}<input type="hidden" name="action" value="finalize"><button class="btn btn-primary">{% icon "check" %}Finalize &amp; deduct stock</button></form>
+      {% else %}<span class="badge b-neutral">Finalize requires manager/owner</span>{% endif %}
+    {% elif inv.balance_due > 0 and inv.status != 'void' %}
+      <button class="btn btn-primary" data-modal-open="payModal">{% icon "wallet" %}Record payment</button>
+    {% endif %}
+    {% if inv.status != 'void' and inv.status != 'paid' %}<form method="post" onsubmit="return confirm('Void this invoice?');" style="display:inline">{% csrf_token %}<input type="hidden" name="action" value="void"><button class="btn btn-quiet">Void</button></form>{% endif %}
+  </div>
+</div>
+
+{% if inv.status == 'draft' %}<div class="banner b-info mb-16">{% icon "info" %}<div><b>This is a draft.</b> Inventory has <b>not</b> been deducted yet. Stock moves only when you finalize.</div></div>{% endif %}
+
+<div class="split-3-2">
+  <div class="panel">
+    <div class="panel-head"><div><h3 class="panel-title">Line items</h3>{% if inv.is_locked %}<p class="panel-desc">Locked — invoice is finalized</p>{% else %}<p class="panel-desc">Editable while draft</p>{% endif %}</div></div>
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Item</th><th>SKU</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Total</th>{% if not inv.is_locked %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for l in inv.lines.all %}
+        <tr><td class="strong">{{ l.description }}</td><td class="mono cell-id">{{ l.sku|default:"—" }}</td>
+          <td class="num">{{ l.qty }}</td><td class="num">{{ l.unit_price|money }}</td><td class="num strong">{{ l.line_total|money }}</td>
+          {% if not inv.is_locked %}<td class="shrink"><form method="post">{% csrf_token %}<input type="hidden" name="action" value="del_line"><input type="hidden" name="line" value="{{ l.pk }}"><button class="icon-btn sm" title="Remove">{% icon "trash" %}</button></form></td>{% endif %}
+        </tr>
+      {% empty %}<tr><td colspan="6" class="muted" style="padding:20px">No line items yet.</td></tr>{% endfor %}
+      </tbody></table></div>
+
+    {% if not inv.is_locked %}
+    <form method="post" class="line-add">{% csrf_token %}<input type="hidden" name="action" value="add_line">
+      <select class="select" name="product" onchange="var o=this.options[this.selectedIndex];if(o.dataset.price){this.form.unit_price.value=o.dataset.price;}">
+        <option value="">— choose product —</option>
+        {% for p in products %}<option value="{{ p.pk }}" data-price="{{ p.avg_cost }}">{{ p.sku }} · {{ p.name }} ({{ p.qty }} on hand)</option>{% endfor %}
+      </select>
+      <input class="input num-in" name="qty" type="number" value="1" min="1" style="max-width:80px" aria-label="Qty">
+      <input class="input mono num-in" name="unit_price" placeholder="Unit $" style="max-width:110px" aria-label="Unit price">
+      <button class="btn btn-quiet">{% icon "plus" %}Add line</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="stack gap-16">
+    <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Summary</h3></div></div>
+      <div class="panel-pad"><div class="dl">
+        <div class="dl-row"><span class="muted">Subtotal</span><span class="mono">{{ inv.subtotal|money }}</span></div>
+        <div class="dl-row"><span class="muted">Total</span><span class="mono strong">{{ inv.total|money }}</span></div>
+        <div class="dl-row"><span class="muted">Paid</span><span class="mono" style="color:var(--ok)">{{ inv.amount_paid|money }}</span></div>
+        <div class="dl-row dl-total"><span>Balance due</span><span class="mono strong">{{ inv.balance_due|money }}</span></div>
+      </div></div>
+    </div>
+    {% if not inv.is_locked %}
+    <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Bill to</h3></div></div>
+      <form method="post" class="panel-pad">{% csrf_token %}<input type="hidden" name="action" value="set_customer">
+        <select class="select" name="customer" onchange="this.form.submit()">
+          {% for c in customers %}<option value="{{ c.pk }}" {% if c.pk == inv.customer.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </form>
+    </div>
+    {% else %}
+    <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Bill to</h3></div></div>
+      <div class="panel-pad"><b>{{ inv.customer.name }}</b><div class="muted" style="font-size:12.5px;margin-top:4px">{{ inv.customer.email }}</div></div>
+    </div>
+    {% endif %}
+    {% if inv.payments.all %}
+    <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Payments</h3></div></div>
+      <div class="panel-pad">{% for pay in inv.payments.all %}<div class="lrow"><div class="lrow-main"><b>{{ pay.amount|money }}</b><span style="font-size:11.5px;color:var(--text-3)">{{ pay.get_method_display }} · {{ pay.date|date:"M d" }}</span></div><span class="mono" style="font-size:11px;color:var(--text-3)">{{ pay.reference }}</span></div>{% endfor %}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="overlay" id="payModal-ov" data-close="payModal"></div>
+<div class="modal" id="payModal">
+  <div class="modal-head"><h3>Record payment</h3><button class="icon-btn sm" data-close="payModal">{% icon "x" %}</button></div>
+  <form method="post"><div class="modal-body">{% csrf_token %}<input type="hidden" name="action" value="pay">
+    <div class="field"><label>Amount</label><input class="input mono" name="amount" value="{{ inv.balance_due }}" autofocus></div>
+    <div class="grid g-2">
+      <div class="field"><label>Method</label><select class="select" name="method"><option value="ach">ACH Transfer</option><option value="wire">Wire</option><option value="check">Check</option><option value="card">Card</option><option value="cash">Cash</option></select></div>
+      <div class="field"><label>Date</label><input class="input" name="date" type="date"></div>
+    </div>
+    <div class="field"><label>Reference <span class="opt">optional</span></label><input class="input mono" name="reference"></div>
+  </div>
+  <div class="modal-foot"><button type="button" class="btn btn-quiet" data-close="payModal">Cancel</button><button class="btn btn-primary">Record payment</button></div></form>
+</div>
+{% endblock %}

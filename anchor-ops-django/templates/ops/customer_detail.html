@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}{{ c.name }}{% endblock %}{% block crumb %}{{ c.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><a class="back-link" href="{% url 'customers' %}">{% icon "arrowl" %}Customers</a><h1>{{ c.name }}</h1><div class="ph-sub">{{ c.terms }} · balance {{ c.balance|money }}</div></div>
+</div>
+<div class="split-3-2">
+  <div class="panel">
+    <div class="tabs mb-16" data-tabs data-tabs-scope="#cd-tabs"><button class="active" data-tab="inv">Invoices</button><button data-tab="pay">Payments</button><button data-tab="edit">Details</button></div>
+    <div id="cd-tabs">
+      <div class="tab-panel active" data-panel="inv">
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Invoice</th><th>Issued</th><th class="num">Total</th><th class="num">Due</th><th>Status</th></tr></thead>
+          <tbody>{% for i in invoices %}
+            <tr class="row-link" onclick="location.href='{% url 'invoice_detail' i.pk %}'"><td class="mono cell-id">{{ i.number|default:"DRAFT" }}</td><td class="mono" style="font-size:12px;color:var(--text-3)">{{ i.issue_date|date:"M d, Y" }}</td><td class="num">{{ i.total|money }}</td><td class="num strong">{{ i.balance_due|money }}</td><td><span class="badge {{ i.badge }}">{{ i.get_status_display }}</span></td></tr>
+          {% empty %}<tr><td colspan="5" class="muted" style="padding:20px">No invoices.</td></tr>{% endfor %}</tbody></table></div>
+      </div>
+      <div class="tab-panel" data-panel="pay">
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Date</th><th>Invoice</th><th>Method</th><th class="num">Amount</th></tr></thead>
+          <tbody>{% for pay in payments %}
+            <tr><td class="mono" style="font-size:12px;color:var(--text-3)">{{ pay.date|date:"M d, Y" }}</td><td class="mono cell-id">{{ pay.invoice.number }}</td><td>{{ pay.get_method_display }}</td><td class="num strong" style="color:var(--ok)">{{ pay.amount|money }}</td></tr>
+          {% empty %}<tr><td colspan="4" class="muted" style="padding:20px">No payments.</td></tr>{% endfor %}</tbody></table></div>
+      </div>
+      <div class="tab-panel" data-panel="edit">
+        <form method="post" class="panel-pad">{% csrf_token %}
+          <div class="grid g-2"><div class="field"><label>Name</label><input class="input" name="name" value="{{ c.name }}"></div><div class="field"><label>Email</label><input class="input" name="email" value="{{ c.email }}"></div></div>
+          <div class="grid g-2"><div class="field"><label>Phone</label><input class="input" name="phone" value="{{ c.phone }}"></div><div class="field"><label>Terms</label><input class="input" name="terms" value="{{ c.terms }}"></div></div>
+          <div class="field"><label>Resale cert</label><input class="input mono" name="resale_cert" value="{{ c.resale_cert }}"></div>
+          <div class="field"><label>Billing address</label><textarea class="textarea" name="billing_address" rows="2">{{ c.billing_address }}</textarea></div>
+          <button class="btn btn-primary">{% icon "check" %}Save</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="stack gap-16">
+    <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Account</h3></div></div>
+      <div class="panel-pad"><div class="dl">
+        <div class="dl-row"><span class="muted">Outstanding</span><span class="mono strong">{{ c.balance|money }}</span></div>
+        <div class="dl-row"><span class="muted">Open invoices</span><span class="mono">{{ c.open_count }}</span></div>
+        <div class="dl-row"><span class="muted">Terms</span><span class="mono">{{ c.terms }}</span></div>
+        <div class="dl-row"><span class="muted">Resale cert</span><span class="mono">{{ c.resale_cert|default:"—" }}</span></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

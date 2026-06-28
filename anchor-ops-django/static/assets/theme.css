@@ -1,0 +1,129 @@
+/* =====================================================================
+   ANCHOR OPS — theme.css
+   Design tokens, reset, base typography.
+   Palette: charcoal/slate base · steel-blue accent · operational mono.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* ---- Surfaces (calm dark, subtle contrast layers) ---- */
+  --bg:           #0c0e13;   /* app canvas */
+  --bg-rail:      #0a0c10;   /* sidebar, slightly deeper */
+  --surface:      #11141b;   /* panels / header */
+  --surface-2:    #161a23;   /* cards */
+  --surface-3:    #1b2029;   /* hover / nested */
+  --surface-4:    #20262f;   /* inputs / active */
+
+  /* ---- Hairlines & dividers (muted, never harsh) ---- */
+  --line:         rgba(255,255,255,.065);
+  --line-soft:    rgba(255,255,255,.035);
+  --line-strong:  rgba(255,255,255,.10);
+
+  /* ---- Text ---- */
+  --text:         #e9ecf2;
+  --text-2:       #aeb6c4;   /* secondary */
+  --text-3:       #717b8c;   /* muted / captions */
+  --text-faint:   #4d5666;
+  --text-4:       #4d5666;
+
+  /* ---- Accent: steel / navy blue ---- */
+  --accent:       #5b8def;
+  --accent-2:     #4574e0;
+  --accent-ink:   #0a1322;
+  --accent-soft:  rgba(91,141,239,.14);
+  --accent-line:  rgba(91,141,239,.32);
+  --accent-glow:  rgba(91,141,239,.22);
+
+  /* ---- Status ---- */
+  --ok:           #46c08a;   --ok-soft:    rgba(70,192,138,.13);
+  --warn:         #e3a44b;   --warn-soft:  rgba(227,164,75,.13);
+  --danger:       #e3645f;   --danger-soft:rgba(227,100,95,.13);
+  --info:         #5b8def;   --info-soft:  rgba(91,141,239,.13);
+  --neutral:      #8893a4;   --neutral-soft:rgba(136,147,164,.12);
+  --violet:       #9b8cf0;   --violet-soft:rgba(155,140,240,.13);
+
+  /* ---- Radii ---- */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r:    12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  /* ---- Shadows (soft, never thick) ---- */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+  --shadow:    0 6px 22px -8px rgba(0,0,0,.55);
+  --shadow-lg: 0 24px 60px -24px rgba(0,0,0,.7);
+  --shadow-pop:0 18px 50px -16px rgba(0,0,0,.65), 0 0 0 1px var(--line);
+
+  /* ---- Type ---- */
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* ---- Metrics ---- */
+  --rail-w: 248px;
+  --rail-w-collapsed: 0px;
+  --header-h: 60px;
+  --pad: 28px;
+  --maxw: 1320px;
+}
+
+* { box-sizing: border-box; }
+*::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv05','ss01';
+  letter-spacing: .1px;
+}
+
+/* faint ambient depth, no cheap gradient */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(1200px 600px at 78% -8%, rgba(91,141,239,.06), transparent 60%),
+    radial-gradient(900px 500px at -5% 110%, rgba(91,141,239,.04), transparent 55%);
+  pointer-events: none; z-index: 0;
+}
+
+h1,h2,h3,h4,h5 { margin: 0; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+
+img { max-width: 100%; display: block; }
+
+::selection { background: var(--accent-soft); color: #fff; }
+
+/* numerals: tabular for data density */
+.num, td.num, .mono, .tnum { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); letter-spacing: 0; }
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--surface-4) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--surface-4); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: #2c3340; background-clip: content-box; }
+
+/* Focus — visible, accessible, on-brand */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}

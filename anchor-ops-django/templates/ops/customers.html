@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}Customers{% endblock %}{% block crumb %}Customers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><h1>Customers</h1><div class="ph-sub">Wholesale accounts and balances</div></div>
+  <div class="ph-actions"><button class="btn btn-primary" data-modal-open="newCust">{% icon "plus" %}Add customer</button></div>
+</div>
+<div class="panel">
+  <div class="tbl-toolbar"><form method="get" class="searchbar">{% icon "search" %}<input name="q" value="{{ q }}" placeholder="Search customers…"></form></div>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Customer</th><th>Email</th><th>Terms</th><th class="num">Open</th><th class="num">Balance</th><th></th></tr></thead>
+    <tbody>
+    {% for c in customers %}
+      <tr class="row-link" onclick="location.href='{% url 'customer_detail' c.pk %}'">
+        <td class="strong">{{ c.name }}</td><td style="color:var(--text-3)">{{ c.email|default:"—" }}</td>
+        <td class="mono" style="font-size:12px">{{ c.terms }}</td><td class="num">{{ c.open_count }}</td>
+        <td class="num strong">{{ c.balance|money }}</td>
+        <td class="shrink"><button class="icon-btn sm">{% icon "more" %}</button></td>
+      </tr>
+    {% empty %}<tr><td colspan="6" class="muted" style="padding:20px">No customers yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+
+<div class="overlay" id="newCust-ov" data-close="newCust"></div>
+<div class="modal" id="newCust">
+  <div class="modal-head"><h3>Add customer</h3><button class="icon-btn sm" data-close="newCust">{% icon "x" %}</button></div>
+  <form method="post"><div class="modal-body">{% csrf_token %}
+    <div class="field"><label>Business name</label><input class="input" name="name" required></div>
+    <div class="grid g-2">
+      <div class="field"><label>Contact</label><input class="input" name="contact"></div>
+      <div class="field"><label>Email</label><input class="input" name="email" type="email"></div>
+    </div>
+    <div class="grid g-2">
+      <div class="field"><label>Phone</label><input class="input" name="phone"></div>
+      <div class="field"><label>Terms</label><select class="select" name="terms"><option>Net 15</option><option>Net 30</option><option>Due on receipt</option></select></div>
+    </div>
+    <div class="field"><label>Resale certificate <span class="opt">optional</span></label><input class="input mono" name="resale_cert"></div>
+    <div class="field"><label>Billing address</label><textarea class="textarea" name="billing_address" rows="2"></textarea></div>
+  </div>
+  <div class="modal-foot"><button type="button" class="btn btn-quiet" data-close="newCust">Cancel</button><button class="btn btn-primary">Add customer</button></div></form>
+</div>
+{% endblock %}

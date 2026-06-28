@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}Shipments{% endblock %}{% block crumb %}Shipments{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><h1>Shipments</h1><div class="ph-sub">Outbound logistics, carriers and tracking</div></div>
+  <div class="ph-actions"><button class="btn btn-primary" data-drawer-open="shipDr">{% icon "plus" %}Create shipment</button></div>
+</div>
+<div class="grid g-4 mb-16">
+  <div class="stat"><div class="stat-top"><span class="stat-label">In transit</span><span class="stat-ic">{% icon "truck" %}</span></div><div class="stat-val">{{ in_transit }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Delivered</span><span class="stat-ic">{% icon "check" %}</span></div><div class="stat-val">{{ delivered }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Total shipments</span><span class="stat-ic">{% icon "box" %}</span></div><div class="stat-val">{{ shipments|length }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Carriers</span><span class="stat-ic">{% icon "globe" %}</span></div><div class="stat-val">3</div></div>
+</div>
+<div class="panel">
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Tracking #</th><th>Carrier</th><th>Customer</th><th>Method</th><th>Status</th><th>ETA</th></tr></thead>
+    <tbody>
+    {% for s in shipments %}
+      <tr><td class="mono cell-id">{{ s.tracking }}</td><td>{{ s.carrier }}</td><td class="strong">{{ s.customer|default:"—" }}</td>
+      <td class="mono" style="font-size:12px;color:var(--text-3)">{{ s.method }}</td>
+      <td><span class="badge {{ s.badge }}"><span class="dot"></span>{{ s.get_status_display }}</span></td>
+      <td class="mono" style="font-size:12px;color:var(--text-3)">{{ s.eta }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="muted" style="padding:20px">No shipments yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+
+<div class="drawer-overlay" id="shipDr-ov" data-close="shipDr"></div>
+<div class="drawer" id="shipDr">
+  <div class="drawer-head"><div><h3>Create shipment</h3><p class="muted" style="font-size:12.5px">Generate a tracking record</p></div><button class="icon-btn sm" data-close="shipDr">{% icon "x" %}</button></div>
+  <form method="post"><div class="drawer-body">{% csrf_token %}
+    <div class="field"><label>Customer</label><input class="input" name="customer" placeholder="Customer name"></div>
+    <div class="grid g-2">
+      <div class="field"><label>Carrier</label><select class="select" name="carrier">{% for c in carriers %}<option>{{ c }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Method</label><input class="input" name="method" placeholder="e.g. UPS Ground"></div>
+    </div>
+    <div class="field"><label>Tracking # <span class="opt">auto if blank</span></label><input class="input mono" name="tracking" placeholder="Scan or paste"></div>
+    <div class="grid g-2">
+      <div class="field"><label>Status</label><select class="select" name="status"><option value="label">Label created</option><option value="transit">In transit</option><option value="scheduled">Scheduled</option></select></div>
+      <div class="field"><label>ETA</label><input class="input" name="eta" placeholder="e.g. Jul 01"></div>
+    </div>
+    <div class="field"><label>Notes</label><textarea class="textarea" name="notes" rows="3"></textarea></div>
+  </div>
+  <div class="drawer-foot"><button type="button" class="btn btn-quiet" data-close="shipDr">Cancel</button><button class="btn btn-primary">Create shipment</button></div></form>
+</div>
+{% endblock %}

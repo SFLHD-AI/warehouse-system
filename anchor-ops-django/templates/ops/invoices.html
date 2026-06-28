@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}Invoices{% endblock %}{% block crumb %}Invoices{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><h1>Invoices</h1><div class="ph-sub">Sales orders · stock deducts on finalize</div></div>
+  <div class="ph-actions"><a class="btn btn-primary" href="{% url 'invoice_new' %}">{% icon "plus" %}New invoice</a></div>
+</div>
+<div class="grid g-4 mb-16">
+  <div class="stat"><div class="stat-top"><span class="stat-label">Billed (finalized)</span><span class="stat-ic">{% icon "invoice" %}</span></div><div class="stat-val">{{ kpi_total|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Outstanding</span><span class="stat-ic">{% icon "wallet" %}</span></div><div class="stat-val">{{ kpi_outstanding|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Drafts</span><span class="stat-ic">{% icon "file" %}</span></div><div class="stat-val">{{ kpi_draft }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Overdue</span><span class="stat-ic">{% icon "alert" %}</span></div><div class="stat-val">{{ kpi_overdue|money0 }}</div></div>
+</div>
+<div class="panel">
+  <div class="tbl-toolbar"><div class="chips">
+    <a class="chip {% if not status %}active{% endif %}" href="?">All</a>
+    <a class="chip {% if status == 'draft' %}active{% endif %}" href="?status=draft">Draft</a>
+    <a class="chip {% if status == 'finalized' %}active{% endif %}" href="?status=finalized">Finalized</a>
+    <a class="chip {% if status == 'partial' %}active{% endif %}" href="?status=partial">Partial</a>
+    <a class="chip {% if status == 'paid' %}active{% endif %}" href="?status=paid">Paid</a>
+    <a class="chip {% if status == 'overdue' %}active{% endif %}" href="?status=overdue">Overdue</a>
+  </div></div>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Invoice</th><th>Customer</th><th>Issued</th><th>Terms</th><th class="num">Total</th><th class="num">Due</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for i in invoices %}
+      <tr class="row-link" onclick="location.href='{% url 'invoice_detail' i.pk %}'">
+        <td class="mono cell-id">{{ i.number|default:"DRAFT" }}</td><td class="strong">{{ i.customer.name }}</td>
+        <td class="mono" style="font-size:12px;color:var(--text-3)">{{ i.issue_date|date:"M d, Y" }}</td>
+        <td class="mono" style="font-size:12px;color:var(--text-3)">{{ i.terms }}</td>
+        <td class="num">{{ i.total|money }}</td><td class="num strong">{{ i.balance_due|money }}</td>
+        <td><span class="badge {{ i.badge }}"><span class="dot"></span>{{ i.get_status_display }}</span></td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="muted" style="padding:20px">No invoices.</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

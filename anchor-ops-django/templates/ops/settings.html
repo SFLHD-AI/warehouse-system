@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}Settings{% endblock %}{% block crumb %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><div class="ph-left"><h1>Settings</h1><div class="ph-sub">Business profile, invoicing and barcodes</div></div></div>
+<div class="tabs mb-16" data-tabs data-tabs-scope="#set-tabs"><button class="active" data-tab="biz">Business</button><button data-tab="inv">Invoicing</button><button data-tab="bar">Barcodes</button><button data-tab="cat">Expense categories</button></div>
+<form method="post"><div id="set-tabs">{% csrf_token %}
+  <div class="tab-panel active" data-panel="biz">
+    <div class="panel"><div class="panel-pad">
+      <div class="grid g-2"><div class="field"><label>Company name</label><input class="input" name="name" value="{{ co.name }}"></div><div class="field"><label>Email</label><input class="input" name="email" value="{{ co.email }}"></div></div>
+      <div class="grid g-2"><div class="field"><label>Phone</label><input class="input" name="phone" value="{{ co.phone }}"></div><div class="field"><label>Website</label><input class="input" name="website" value="{{ co.website }}"></div></div>
+      <div class="field"><label>Billing address</label><textarea class="textarea" name="invoice_address" rows="3">{{ co.invoice_address }}</textarea></div>
+    </div></div>
+  </div>
+  <div class="tab-panel" data-panel="inv">
+    <div class="panel"><div class="panel-pad">
+      <div class="grid g-2"><div class="field"><label>Invoice prefix</label><input class="input mono" name="invoice_prefix" value="{{ co.invoice_prefix }}"></div><div class="field"><label>Next invoice #</label><input class="input mono" name="next_invoice_number" value="{{ co.next_invoice_number }}"></div></div>
+      <div class="grid g-2"><div class="field"><label>Default terms</label><select class="select" name="default_terms"><option {% if co.default_terms == 'Net 15' %}selected{% endif %}>Net 15</option><option {% if co.default_terms == 'Net 30' %}selected{% endif %}>Net 30</option><option {% if co.default_terms == 'Due on receipt' %}selected{% endif %}>Due on receipt</option></select></div><div class="field"><label>Tax rate (%)</label><input class="input mono" name="tax_rate" value="{{ co.tax_rate }}"></div></div>
+      <div class="field"><label>Payment instructions</label><textarea class="textarea" name="payment_instructions" rows="2">{{ co.payment_instructions }}</textarea></div>
+    </div></div>
+  </div>
+  <div class="tab-panel" data-panel="bar">
+    <div class="panel"><div class="panel-pad">
+      <div class="grid g-2"><div class="field"><label>Barcode prefix</label><input class="input mono" name="barcode_prefix" value="{{ co.barcode_prefix }}"></div><div class="field"><label>Symbology</label><input class="input" name="barcode_symbology" value="{{ co.barcode_symbology }}"></div></div>
+      <div class="barcode-card" style="margin-top:8px"><div class="barcode"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="barcode-num mono">{{ sample_barcode }}</div></div>
+    </div></div>
+  </div>
+  <div class="tab-panel" data-panel="cat">
+    <div class="panel"><div class="panel-pad">
+      <div class="chips mb-16">{% for c in categories %}<span class="chip">{{ c.name }}</span>{% endfor %}</div>
+      <div class="field"><label>Add a category</label><input class="input" name="new_category" placeholder="e.g. Insurance"></div>
+    </div></div>
+  </div>
+  <div style="margin-top:16px"><button class="btn btn-primary">{% icon "check" %}Save settings</button></div>
+</div></form>
+{% endblock %}

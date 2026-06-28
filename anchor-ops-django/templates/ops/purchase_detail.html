@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}{{ po.number }}{% endblock %}{% block crumb %}{{ po.number }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><a class="back-link" href="{% url 'purchases' %}">{% icon "arrowl" %}Purchases</a><h1>{{ po.number }}</h1><div class="ph-sub">{{ po.supplier.name }} · {{ po.get_status_display }}</div></div>
+  <div class="ph-actions">{% if po.status != 'received' %}<form method="post" onsubmit="return confirm('Receive this PO? Stock will be added for each line item.');">{% csrf_token %}<input type="hidden" name="action" value="receive"><button class="btn btn-primary">{% icon "check" %}Receive into stock</button></form>{% else %}<span class="badge b-ok"><span class="dot"></span>Received {{ po.received_at|date:"M d" }}</span>{% endif %}</div>
+</div>
+{% if po.status != 'received' %}<div class="banner b-info mb-16">{% icon "info" %}<div>Receiving this PO will increase on-hand quantities and log a stock movement for each line.</div></div>{% endif %}
+<div class="split-3-2">
+  <div class="panel">
+    <div class="panel-head"><div><h3 class="panel-title">Line items</h3></div></div>
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Item</th><th>SKU</th><th class="num">Qty</th><th class="num">Unit cost</th><th class="num">Total</th></tr></thead>
+      <tbody>{% for l in po.lines.all %}
+        <tr><td class="strong">{{ l.description }}</td><td class="mono cell-id">{{ l.sku|default:"—" }}</td><td class="num">{{ l.qty }}</td><td class="num">{{ l.unit_cost|money }}</td><td class="num strong">{{ l.line_total|money }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="muted" style="padding:20px">No lines.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+  <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Order</h3></div></div>
+    <div class="panel-pad"><div class="dl">
+      <div class="dl-row"><span class="muted">Supplier</span><span class="strong">{{ po.supplier.name }}</span></div>
+      <div class="dl-row"><span class="muted">Date</span><span class="mono">{{ po.date|date:"M d, Y" }}</span></div>
+      <div class="dl-row"><span class="muted">Units</span><span class="mono">{{ po.unit_count }}</span></div>
+      <div class="dl-row dl-total"><span>Total</span><span class="mono strong">{{ po.total|money }}</span></div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

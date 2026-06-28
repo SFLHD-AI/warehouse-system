@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}{{ p.name }}{% endblock %}{% block crumb %}{{ p.sku }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><a class="back-link" href="{% url 'inventory' %}">{% icon "arrowl" %}Inventory</a><h1>{{ p.name }}</h1><div class="ph-sub mono">{{ p.sku }} · {{ p.get_type_display }}</div></div>
+  <div class="ph-actions"><button class="btn btn-quiet" data-drawer-open="adjDr">{% icon "sliders" %}Adjust stock</button></div>
+</div>
+{% if p.qty <= p.reorder_level %}<div class="banner b-warn mb-16">{% icon "alert" %}<div><b>Low stock.</b> On hand ({{ p.qty }}) is at or below the reorder level ({{ p.reorder_level }}).</div></div>{% endif %}
+<div class="grid g-4 mb-16">
+  <div class="stat"><div class="stat-top"><span class="stat-label">On hand</span><span class="stat-ic">{% icon "boxes" %}</span></div><div class="stat-val">{{ p.qty }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Avg cost</span><span class="stat-ic">{% icon "dollar" %}</span></div><div class="stat-val">{{ p.avg_cost|money }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Stock value</span><span class="stat-ic">{% icon "layers" %}</span></div><div class="stat-val">{{ p.stock_value|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Reorder level</span><span class="stat-ic">{% icon "clock" %}</span></div><div class="stat-val">{{ p.reorder_level }}</div></div>
+</div>
+<div class="split-3-2">
+  <div class="panel">
+    <div class="tabs mb-16" data-tabs data-tabs-scope="#pd-tabs"><button class="active" data-tab="moves">Movement history</button><button data-tab="edit">Edit details</button></div>
+    <div id="pd-tabs">
+      <div class="tab-panel active" data-panel="moves">
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Date</th><th>Change</th><th>Reason</th><th>Ref</th></tr></thead>
+          <tbody>
+          {% for mv in movements %}
+            <tr><td class="mono" style="font-size:12px;color:var(--text-3)">{{ mv.created_at|date:"M d, Y" }}</td>
+            <td class="mono strong" style="color:{% if mv.delta > 0 %}var(--ok){% else %}var(--danger){% endif %}">{{ mv.delta|stringformat:"+d" }}</td>
+            <td>{{ mv.reason }}</td><td class="mono cell-id">{{ mv.ref }}</td></tr>
+          {% empty %}<tr><td colspan="4" class="muted" style="padding:20px">No movements yet.</td></tr>{% endfor %}
+          </tbody></table></div>
+      </div>
+      <div class="tab-panel" data-panel="edit">
+        <form method="post" class="panel-pad">{% csrf_token %}<input type="hidden" name="action" value="save">
+          <div class="field"><label>Name</label><input class="input" name="name" value="{{ p.name }}"></div>
+          <div class="grid g-2">
+            <div class="field"><label>Location</label><input class="input" name="location" value="{{ p.location }}"></div>
+            <div class="field"><label>Avg cost</label><input class="input mono" name="avg_cost" value="{{ p.avg_cost }}"></div>
+          </div>
+          <div class="field"><label>Reorder level</label><input class="input mono" name="reorder_level" value="{{ p.reorder_level }}"></div>
+          <button class="btn btn-primary">{% icon "check" %}Save details</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="stack gap-16">
+    <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Barcode</h3><p class="panel-desc">{{ company.barcode_symbology }}</p></div></div>
+      <div class="panel-pad">
+        <div class="barcode-card">
+          <div class="barcode"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="barcode-num mono">{{ p.barcode }}</div>
+        </div>
+        <form method="post" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="action" value="regen">
+          <button class="btn btn-quiet btn-sm btn-block">{% icon "refresh" %}Regenerate barcode</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="adjDr-ov" data-close="adjDr"></div>
+<div class="drawer" id="adjDr">
+  <div class="drawer-head"><div><h3>Adjust stock</h3><p class="muted" style="font-size:12.5px">Creates a movement record</p></div><button class="icon-btn sm" data-close="adjDr">{% icon "x" %}</button></div>
+  <form method="post"><div class="drawer-body">{% csrf_token %}<input type="hidden" name="action" value="adjust">
+    <div class="field"><label>Quantity change <span class="opt">use − to remove</span></label><input class="input mono" name="delta" placeholder="e.g. 12 or -3"></div>
+    <div class="field"><label>Reason</label><select class="select" name="reason"><option>Cycle count correction</option><option>Damaged / loss</option><option>Found stock</option><option>Manual adjustment</option></select></div>
+  </div>
+  <div class="drawer-foot"><button type="button" class="btn btn-quiet" data-close="adjDr">Cancel</button><button class="btn btn-primary">Apply adjustment</button></div></form>
+</div>
+{% endblock %}

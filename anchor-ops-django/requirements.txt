@@ -1,0 +1,8 @@
+Django==5.1.15
+gunicorn==26.0.0
+whitenoise==6.12.0
+dj-database-url==3.1.2
+psycopg[binary]==3.3.4
+reportlab==5.0.0
+python-dotenv==1.2.2
+Pillow==12.2.0

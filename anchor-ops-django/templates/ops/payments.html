@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}Payments{% endblock %}{% block crumb %}Payments{% endblock %}
+{% block content %}
+<div class="page-head"><div class="ph-left"><h1>Payments &amp; receivables</h1><div class="ph-sub">AR aging and collection activity</div></div></div>
+<div class="grid g-4 mb-16">
+  <div class="stat"><div class="stat-top"><span class="stat-label">Outstanding</span><span class="stat-ic">{% icon "wallet" %}</span></div><div class="stat-val">{{ outstanding|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Overdue</span><span class="stat-ic">{% icon "alert" %}</span></div><div class="stat-val">{{ overdue|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Collected (mo.)</span><span class="stat-ic">{% icon "check" %}</span></div><div class="stat-val">{{ collected_month|money0 }}</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Open invoices</span><span class="stat-ic">{% icon "invoice" %}</span></div><div class="stat-val">{{ open_invoices|length }}</div></div>
+</div>
+<div class="split-3-2">
+  <div class="panel">
+    <div class="panel-head"><div><h3 class="panel-title">Open invoices</h3><p class="panel-desc">Awaiting payment</p></div></div>
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th class="num">Balance</th><th>Status</th></tr></thead>
+      <tbody>{% for i in open_invoices %}
+        <tr class="row-link" onclick="location.href='{% url 'invoice_detail' i.pk %}'"><td class="mono cell-id">{{ i.number }}</td><td class="strong">{{ i.customer.name }}</td><td class="mono" style="font-size:12px;color:var(--text-3)">{{ i.due_date|date:"M d"|default:"—" }}</td><td class="num strong">{{ i.balance_due|money }}</td><td><span class="badge {{ i.badge }}">{{ i.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td colspan="5" class="muted" style="padding:20px">Nothing outstanding.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+  <div class="stack gap-16">
+    <div class="panel"><div class="panel-head"><div><h3 class="panel-title">AR aging</h3></div></div>
+      <div class="panel-pad">{% for label,amount,pct,color in buckets %}
+        <div class="meter-row"><div class="meter-top"><span>{{ label }}</span><span class="mono strong">{{ amount|money }}</span></div><div class="meter"><div class="meter-fill" style="width:{{ pct }}%;background:{{ color }}"></div></div></div>
+      {% endfor %}</div>
+    </div>
+    <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Top balances</h3></div></div>
+      <div class="panel-pad">{% for c in balances %}<a class="lrow" href="{% url 'customer_detail' c.pk %}"><div class="lrow-main"><b>{{ c.name }}</b><span style="font-size:11.5px;color:var(--text-3)">{{ c.open_count }} open</span></div><span class="mono strong">{{ c.balance|money }}</span></a>{% empty %}<div class="muted" style="padding:8px">All clear.</div>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+<div class="panel" style="margin-top:16px">
+  <div class="panel-head"><div><h3 class="panel-title">Payment history</h3></div></div>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Method</th><th>Reference</th><th class="num">Amount</th></tr></thead>
+    <tbody>{% for p in history %}
+      <tr><td class="mono" style="font-size:12px;color:var(--text-3)">{{ p.date|date:"M d, Y" }}</td><td class="mono cell-id">{{ p.invoice.number }}</td><td class="strong">{{ p.invoice.customer.name }}</td><td>{{ p.get_method_display }}</td><td class="mono" style="font-size:12px;color:var(--text-3)">{{ p.reference|default:"—" }}</td><td class="num strong" style="color:var(--ok)">{{ p.amount|money }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="muted" style="padding:20px">No payments recorded.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

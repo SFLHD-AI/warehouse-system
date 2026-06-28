@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load ops_extras %}
+{% block title %}Users &amp; Roles{% endblock %}{% block crumb %}Users &amp; Roles{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="ph-left"><h1>Users &amp; Roles</h1><div class="ph-sub">Team access and permissions</div></div>
+  <div class="ph-actions"><button class="btn btn-primary" data-modal-open="invite">{% icon "plus" %}Invite employee</button></div>
+</div>
+<div class="grid g-4 mb-16">
+  {% for name,desc,badge in roles %}
+  <div class="panel role-card"><div class="panel-pad"><span class="badge {{ badge }}">{{ name }}</span><p class="muted" style="font-size:12.5px;margin-top:10px;line-height:1.5">{{ desc }}</p></div></div>
+  {% endfor %}
+</div>
+<div class="panel">
+  <div class="panel-head"><div><h3 class="panel-title">Team members</h3></div></div>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+    <tbody>{% for u in users %}
+      <tr><td><div class="user-cell"><div class="avatar a-blue round sm">{{ u|initials }}</div><span class="strong">{{ u.display_name }}</span></div></td>
+        <td style="color:var(--text-3)">{{ u.email|default:"—" }}</td>
+        <td><span class="badge b-neutral">{{ u.get_role_display }}</span></td>
+        <td>{% if u.is_active %}<span class="badge b-ok"><span class="dot"></span>Active</span>{% else %}<span class="badge b-warn"><span class="dot"></span>Invited</span>{% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+</div>
+
+<div class="overlay" id="invite-ov" data-close="invite"></div>
+<div class="modal" id="invite">
+  <div class="modal-head"><h3>Invite employee</h3><button class="icon-btn sm" data-close="invite">{% icon "x" %}</button></div>
+  <form method="post"><div class="modal-body">{% csrf_token %}
+    <div class="field"><label>Full name</label><input class="input" name="name" required></div>
+    <div class="field"><label>Email</label><input class="input" name="email" type="email" required></div>
+    <div class="field"><label>Role</label><select class="select" name="role">{% for val,label in role_choices %}<option value="{{ val }}">{{ label }}</option>{% endfor %}</select></div>
+    <p class="muted" style="font-size:12px">They'll be added as an inactive account until they accept. You can set their password from the Django admin.</p>
+  </div>
+  <div class="modal-foot"><button type="button" class="btn btn-quiet" data-close="invite">Cancel</button><button class="btn btn-primary">Send invite</button></div></form>
+</div>
+{% endblock %}
